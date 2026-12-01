@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta
+      name="description"
+      content="Interactive licensing report — turn, inspect, and browse every page."
+    />
+    <title>Licensing 2025 — Interactive Report</title>
+    <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <noscript>
+      <div class="script-warning">
+        Interactive mode requires JavaScript. Please enable it to browse the report.
+      </div>
+    </noscript>
+
+    <main>
+      <section class="hero" id="flipbook" aria-labelledby="report-title">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Malaysian Communications and Multimedia Commission (MCMC)</p>
+          <h1 id="report-title">Industry Performance Report 2025</h1>
+        </div>
+
+        <div class="book-wrap" id="bookWrap">
+          <div class="stage" id="stage">
+            <button class="page-arrow left" id="prevButton" aria-label="Previous page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+            </button>
+
+            <div class="book-frame" id="bookFrame">
+              <div id="book" aria-live="polite"></div>
+            </div>
+
+            <button class="page-arrow right" id="nextButton" aria-label="Next page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="toolbar" id="toolbar" role="toolbar" aria-label="Book controls">
+            <button type="button" id="thumbsButton" aria-label="Thumbnails" aria-haspopup="dialog" aria-expanded="false" aria-controls="tocPanel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>
+              <span class="control-label" aria-hidden="true">Thumbnails</span>
+            </button>
+            <button type="button" id="tocButton" aria-label="Contents" aria-haspopup="dialog" aria-expanded="false" aria-controls="tocPanel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+              <span class="control-label" aria-hidden="true">Contents</span>
+            </button>
+            <span class="toolbar-separator" aria-hidden="true"></span>
+            <button type="button" id="prevControl" aria-label="Previous page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+            </button>
+            <div class="scrubber">
+              <label class="sr-only" for="pageScrubber">Page</label>
+              <input type="range" id="pageScrubber" min="1" max="1" value="1" step="1" />
+              <output class="page-readout" id="pageReadout" for="pageScrubber" aria-live="polite">01 / 01</output>
+              <div class="scrub-preview" id="scrubPreview" hidden>
+                <img alt="" id="scrubPreviewImg" />
+                <span id="scrubPreviewLabel"></span>
+              </div>
+            </div>
+            <button type="button" id="nextControl" aria-label="Next page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <span class="toolbar-separator" aria-hidden="true"></span>
+            <button type="button" id="zoomOut" aria-label="Zoom out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+            </button>
+            <output id="zoomReadout" aria-label="Current zoom">100%</output>
+            <button type="button" id="zoomIn" aria-label="Zoom in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>
+            </button>
+            <button type="button" id="soundToggle" class="sound-toggle" data-on="true" aria-label="Mute page-turn sound">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sound-on"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sound-off"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+              <span class="control-label" aria-hidden="true">Sound</span>
+            </button>
+            <button type="button" id="fullscreenButton" aria-label="Enter fullscreen" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-expand"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-collapse"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>
+              <span class="control-label" aria-hidden="true">Full screen</span>
+            </button>
+
+            <!-- phones: the secondary controls move into this menu (see main.js) -->
+            <button type="button" class="menu-toggle" id="menuButton" aria-label="More options" aria-expanded="false" aria-controls="controlsMenu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><line class="menu-icon__line menu-icon__line--1" x1="4" y1="6" x2="20" y2="6"/><line class="menu-icon__line menu-icon__line--2" x1="4" y1="12" x2="20" y2="12"/><line class="menu-icon__line menu-icon__line--3" x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
+            <div class="controls-menu" id="controlsMenu" hidden></div>
+          </div>
+
+
+          <div class="toc-backdrop" id="tocBackdrop" hidden></div>
+          <div class="toc-panel" id="tocPanel" role="dialog" aria-modal="true" aria-labelledby="tocPanelTitle" hidden>
+            <div class="toc-panel-header">
+              <h3 id="tocPanelTitle">Table of contents</h3>
+              <button type="button" class="toc-close" id="tocClose" aria-label="Close table of contents">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+              </button>
+            </div>
+            <ol class="toc-outline" id="tocOutline"></ol>
+            <ol class="toc-list" id="tocList"></ol>
+          </div>
+        </div>
+
+      </section>
+
+
+    </main>
+
+
+    <script src="js/vendor/page-flip.browser.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/toc-data.js"></script>
+    <script src="js/reader-sound.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

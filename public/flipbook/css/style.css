@@ -1,0 +1,956 @@
+/* Fonts are self-hosted in css/fonts.css (Figtree). */
+
+/* ============================================================
+   THEME TOKENS
+   ============================================================ */
+:root{
+  --paper: #f8fafc;       /* page background, same as the horizontal flipbook (slate-50) */
+  --paper-light: #ffffff; /* panels, thumbnail borders */
+  --ink: #24231f;
+  --ink-soft: rgba(36, 35, 31, 0.56);
+  --ink-faint: rgba(36, 35, 31, 0.28);
+  --line: rgba(36, 35, 31, 0.14);
+  --accent: #102b88;
+  --navy: #102b88;       /* title */
+  --display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*{
+  box-sizing: border-box;
+}
+
+button, input, output, select, textarea{
+  font-family: inherit;
+}
+
+/* ============================================================
+   BASE / RESET
+   ============================================================ */
+
+html{
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body{
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+.script-warning{
+  position: relative;
+  z-index: 200;
+  margin: 76px auto -54px;
+  width: min(680px, calc(100% - 30px));
+  padding: 12px 16px;
+  border: 1px solid rgba(16, 43, 136, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(36, 35, 31, 0.1);
+}
+
+button,
+a{
+  color: inherit;
+}
+
+button{
+  font: inherit;
+}
+
+a{
+  text-decoration: none;
+}
+
+::selection{
+  background: var(--accent);
+  color: white;
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+
+.hero{
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: clamp(24px, 4svh, 48px) 0;
+  user-select: none;
+}
+
+.hero-copy{
+  z-index: 2;
+  text-align: center;
+  margin-bottom: clamp(18px, 2.8svh, 34px);
+}
+
+.hero h1{
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.hero-eyebrow{
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.hero h1{
+  color: var(--navy);
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ============================================================
+   BOOK / STAGE
+   ============================================================ */
+
+.book-wrap{
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.stage{
+  position: relative;
+  z-index: 1; /* keep the turning page under the toolbar */
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+/* zoomed in: the page may spread over the title, never over the toolbar */
+.book-wrap.is-zoomed .stage{ z-index: 3; }
+.book-frame.is-zoomed{ cursor: grab; touch-action: none; }
+.book-frame.is-zoomed:active{ cursor: grabbing; }
+
+/* prev / next beside the book (as in the horizontal flipbook): a plain
+   chevron, no background */
+.page-arrow{
+  flex: 0 0 clamp(44px, 6vw, 80px);
+  height: 88px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+  z-index: 20;
+}
+.page-arrow svg{
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page-arrow:hover{ opacity: 1; }
+.page-arrow:disabled{ opacity: 0.15; cursor: default; }
+.page-arrow:focus-visible{
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.book-frame{
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#book{
+  position: relative;
+  z-index: 3;
+  transform-origin: center center;
+}
+
+/* flatten the 3D flip so the cover does not appear to lift upward while turning */
+/* ============================================================
+   FLIPBOOK PAGES
+   ============================================================ */
+
+.stf__block{
+  perspective: 4000px !important;
+}
+
+/* soft drop shadow under the book; follows the visible pages, so a
+   closed cover gets a shadow only under itself */
+#book{
+  filter: drop-shadow(0 18px 30px rgba(24, 23, 20, 0.16)) drop-shadow(0 3px 6px rgba(24, 23, 20, 0.08));
+}
+
+/* gutter: pages darken softly towards the spine, like a bound book */
+.page:not(.is-front-cover):not(.is-back-cover)::after{
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  pointer-events: none;
+}
+.page.--left:not(.is-front-cover):not(.is-back-cover)::after{
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.07) 35%, transparent);
+}
+.page.--right:not(.is-front-cover):not(.is-back-cover)::after{
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.07) 35%, transparent);
+}
+/* Only the covers are "hard" pages. StPageFlip's hard-page shadows fall
+   on the empty half beside a closed book, so they read as a grey box
+   while the cover opens or closes. Soft-page shadows stay on. */
+.stf__hardShadow,
+.stf__hardInnerShadow{ display: none !important; }
+
+/* single-page mode: the back of the sheet being turned is plain paper
+   (pages on phones are printed on one side; see singleSidedSheets in main.js) */
+.page.is-sheet-back{
+  background: linear-gradient(to right, #f1f2f4, #ffffff 35%, #ffffff 70%, #f4f5f7);
+}
+.page.is-sheet-back > *{ visibility: hidden; }
+
+/* single-page (mobile): no spine in view */
+.is-portrait .page::after{ display: none; }
+
+/* StPageFlip pages (HTML mode) */
+.page{
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+/* auto-inserted blank pages before the back cover: plain white paper,
+   same as the blank pages printed in the report */
+.page.is-blank{ background: #fff; }
+
+.page img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ============================================================
+   TOOLBAR (CONTROLS)
+   thumbnails · contents | prev · scrubber · page · next | zoom · sound · fullscreen
+   ============================================================ */
+
+.toolbar{
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 32px);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 30px rgba(24, 23, 20, 0.1);
+}
+
+.toolbar button,
+.toolbar output{
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+}
+
+.toolbar button{
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.toolbar button:hover,
+.toolbar button[aria-expanded="true"]{
+  color: var(--ink);
+  background: rgba(36, 35, 31, 0.07);
+}
+
+.toolbar button:disabled{
+  opacity: 0.3;
+  cursor: default;
+  background: transparent;
+}
+
+.toolbar button:focus-visible,
+#pageScrubber:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.toolbar output{
+  width: 48px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar svg{
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toolbar-separator{
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.sr-only{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* sound on / off icon */
+.sound-toggle .icon-sound-off,
+.sound-toggle[data-on="false"] .icon-sound-on{ display: none; }
+.sound-toggle[data-on="false"] .icon-sound-off{ display: block; }
+
+/* page scrubber */
+.scrubber{
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+#pageScrubber{
+  width: clamp(110px, 22vw, 320px);
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#pageScrubber::-webkit-slider-runnable-track{
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(var(--navy), var(--navy)) 0 0 / var(--progress, 0%) 100% no-repeat, var(--line);
+}
+#pageScrubber::-moz-range-track{ height: 3px; border-radius: 2px; background: var(--line); }
+#pageScrubber::-moz-range-progress{ height: 3px; border-radius: 2px; background: var(--navy); }
+#pageScrubber::-webkit-slider-thumb{
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border: 2px solid var(--paper-light);
+  border-radius: 50%;
+  background: var(--navy);
+}
+#pageScrubber::-moz-range-thumb{
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--paper-light);
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.page-readout{
+  min-width: 58px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.scrub-preview{
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: var(--preview-x, 50%);
+  width: 120px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-light);
+  box-shadow: 0 10px 30px rgba(24, 23, 20, 0.16);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.scrub-preview img{
+  display: block;
+  width: 100%;
+  aspect-ratio: 2481 / 3508;
+  object-fit: cover;
+  background: var(--paper);
+}
+.scrub-preview span{
+  display: block;
+  padding-top: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  text-align: center;
+}
+
+.icon-collapse{
+  display: none;
+}
+
+#fullscreenButton[aria-pressed="true"] .icon-expand{
+  display: none;
+}
+
+#fullscreenButton[aria-pressed="true"] .icon-collapse{
+  display: inline-grid;
+}
+
+.book-wrap{
+  position: relative;
+}
+
+/* ============================================================
+   TABLE OF CONTENTS PANEL
+   ============================================================ */
+
+.toc-backdrop{
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(24, 23, 20, 0.42);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.toc-backdrop.open{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toc-panel{
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 151;
+  width: min(360px, 88vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-light);
+  border-right: 1px solid var(--line);
+  box-shadow: 24px 0 48px rgba(24, 23, 20, 0.16);
+  transform: translateX(-100%);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* closed panel: really hidden (display:flex above would override [hidden],
+   leaving its shadow bleeding in from the left edge) */
+.toc-panel[hidden],
+.toc-backdrop[hidden]{ display: none; }
+
+.toc-panel.open{
+  transform: translateX(0);
+}
+
+.toc-panel-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc-panel-header h3{
+  margin: 0;
+  color: var(--navy);
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.toc-close{
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.toc-close:hover{
+  color: var(--ink);
+  background: rgba(36, 35, 31, 0.08);
+}
+
+.toc-close svg{
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.toc-list{
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.toc-list button{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 160ms ease;
+}
+
+.toc-list button:hover,
+.toc-list button[aria-current="true"]{
+  background: rgba(16, 43, 136, 0.08);
+}
+
+.toc-thumb{
+  width: 44px;
+  height: 58px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 2px 6px rgba(24, 23, 20, 0.16);
+}
+
+.toc-thumb img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.toc-text{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toc-title{
+  font-family: var(--display);
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* contents view shows the outline, thumbnails view shows the page grid */
+.toc-panel:not(.is-grid) .toc-list,
+.toc-panel.is-grid .toc-outline{ display: none; }
+
+/* contents outline: chapters with their sections */
+.toc-outline,
+.toc-outline ol{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-outline{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 10px 24px;
+  font-family: "Figtree", system-ui, sans-serif;
+}
+.toc-outline > li + li{ margin-top: 2px; }
+.toc-outline ol{ margin: 2px 0 10px; }
+
+.toc-entry{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.toc-entry:hover{ background: rgba(16, 43, 136, 0.06); }
+.toc-entry[aria-current="true"]{
+  background: rgba(16, 43, 136, 0.09);
+  color: var(--navy);
+}
+.toc-entry:focus-visible{ outline: 2px solid var(--navy); outline-offset: -2px; }
+
+.toc-entry--top,
+.toc-entry--chapter{
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--navy);
+}
+.toc-entry--chapter{ margin-top: 8px; }
+.toc-entry--section{
+  padding-left: 22px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.toc-entry--section[aria-current="true"]{ font-weight: 600; }
+.toc-entry__page{
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+/* thumbnails view: same panel, laid out as a grid */
+.toc-panel.is-grid{ width: min(420px, 92vw); }
+.toc-panel.is-grid .toc-list{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  align-content: start;
+}
+.toc-panel.is-grid .toc-list button{
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 8px;
+  text-align: center;
+}
+.toc-panel.is-grid .toc-thumb{ width: 100%; height: auto; aspect-ratio: 2481 / 3508; }
+.toc-panel.is-grid .toc-title{ font-size: 12px; font-weight: 500; color: var(--ink-soft); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 640px){
+  .script-warning { margin-top: 64px; font-size: 13px; }
+
+  /* phones: tight top/bottom so the page can fill the screen */
+  .hero {
+    min-height: 100svh;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hero-copy { margin-bottom: 14px; }
+  .hero h1 { font-size: clamp(22px, 6.4vw, 30px); padding: 0 16px; }
+  .hero-eyebrow { display: none; }
+  /* thumbnails: one column on phones */
+  .toc-panel.is-grid .toc-list { grid-template-columns: 1fr; }
+  .book-wrap { gap: 12px; }
+
+}
+
+/* ============================================================
+   FULLSCREEN — only the book and the toolbar, nothing else
+   ============================================================ */
+.book-wrap:fullscreen{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  padding: 24px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+}
+.book-wrap:-webkit-full-screen{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  padding: 24px 16px 20px;
+  background: var(--paper);
+}
+.book-wrap:fullscreen .stage{ flex: 1 1 auto; min-height: 0; width: 100%; }
+.book-wrap:-webkit-full-screen .stage{ flex: 1 1 auto; min-height: 0; width: 100%; }
+
+/* phones held sideways: too short for the title, give the book the room */
+@media (max-height: 500px) and (orientation: landscape){
+  .hero-copy{ display: none; }
+  .hero{ padding: calc(8px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .book-wrap{ gap: 8px; }
+}
+
+/* iPhone (no element fullscreen in Safari): the reader covers the page */
+html.is-pseudo-fullscreen,
+html.is-pseudo-fullscreen body{
+  height: 100%;
+  overflow: hidden;
+}
+.is-pseudo-fullscreen .book-wrap{
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+}
+.is-pseudo-fullscreen .hero-copy{ visibility: hidden; }
+
+/* small screens: keep only prev · page · next and the essentials */
+/* ============================================================
+   PHONE CONTROLS (body classes set by phoneControls in main.js)
+   Upright: a slim pill (prev / scrubber / page / next) with a round
+   menu button beside it; the menu opens upward as white pills.
+   Sideways: only the menu button, floating bottom right.
+   ============================================================ */
+.control-label{ display: none; }
+.toolbar .menu-toggle,
+.toolbar .controls-menu{ display: none; }
+
+.controls-compact .page-arrow{ display: none; }
+.controls-compact .toolbar{
+  --bar-h: 48px;
+  isolation: isolate;
+  width: min(100vw - 32px, 384px);
+  gap: 0;
+  padding: 2px calc(var(--bar-h) + 6px) 2px 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+}
+/* the pill is drawn behind prev…next so the menu button sits outside it */
+.controls-compact .toolbar::before{
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--bar-h) + 6px) 0 0;
+  z-index: -1;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--bar-h) / 2);
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(16, 43, 136, 0.09);
+}
+.controls-compact .toolbar,
+.controls-compact .toolbar *{ -webkit-tap-highlight-color: transparent; }
+.controls-compact .toolbar > .toolbar-separator,
+.controls-compact #zoomOut,
+.controls-compact #zoomIn,
+.controls-compact #zoomReadout{ display: none; }
+.controls-compact .toolbar > button{ width: 44px; height: 44px; color: var(--navy); }
+.controls-compact .scrubber{ flex: 1; min-width: 0; gap: 10px; padding: 0 4px; }
+.controls-compact #pageScrubber{ flex: 1; width: auto; min-width: 0; }
+.controls-compact .page-readout{ min-width: 64px; color: var(--navy); font-size: 14px; font-weight: 500; white-space: nowrap; }
+
+.controls-compact .toolbar .menu-toggle{
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-grid;
+  place-items: center;
+  width: var(--bar-h);
+  height: var(--bar-h);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 5px 18px rgba(16, 43, 136, 0.09);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.controls-compact .menu-toggle:active{ transform: translateY(-50%) scale(0.95); }
+.controls-compact .menu-toggle svg{
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.controls-compact .menu-toggle:focus-visible,
+.controls-compact .controls-menu > button:focus-visible{ outline: 2px solid var(--navy); outline-offset: 2px; }
+
+/* hamburger morphs into a close icon */
+.menu-icon__line{
+  transform-box: fill-box;
+  transition: transform 420ms cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+.menu-icon__line--1{ transform-origin: top right; }
+.menu-icon__line--3{ transform-origin: bottom right; }
+.menu-icon__line--2{ transition: opacity 200ms ease-in-out; }
+[aria-expanded="true"] > svg .menu-icon__line--1{ transform: translate(-2.35px, 0.35px) rotate(-45deg); }
+[aria-expanded="true"] > svg .menu-icon__line--2{ opacity: 0; }
+[aria-expanded="true"] > svg .menu-icon__line--3{ transform: translate(-2.35px, -0.35px) rotate(45deg); }
+
+.controls-compact .toolbar .controls-menu{
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.controls-compact .toolbar .controls-menu[hidden]{ display: none; }
+.controls-compact .controls-menu.is-open{ opacity: 1; transform: none; }
+.controls-compact .controls-menu > button{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.13);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(8px);
+  /* bottom item first: it sits nearest the button */
+  transition:
+    opacity 200ms ease-out calc((var(--n, 1) - 1 - var(--i, 0)) * 40ms),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1) calc((var(--n, 1) - 1 - var(--i, 0)) * 40ms),
+    background-color 160ms ease;
+}
+.controls-compact .controls-menu.is-open > button{ opacity: 1; transform: none; }
+.controls-compact .controls-menu > [hidden]{ display: none; }
+.controls-compact .controls-menu .control-label{ display: inline; }
+.controls-compact .controls-menu svg{
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--navy);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.controls-compact .controls-menu > [aria-pressed="true"],
+.controls-compact .controls-menu > [aria-expanded="true"]{ background: #e9edfa; }
+.controls-compact .controls-menu > :active{ background: #eef1fa; }
+@media (prefers-reduced-motion: reduce){
+  .menu-icon__line,
+  .controls-compact .controls-menu,
+  .controls-compact .controls-menu > button{ transition: opacity 150ms ease; transform: none; }
+}
+
+/* sideways phones: the page gets the screen; arrows beside it, and only
+   the menu button floats, bottom right inside the safe area */
+.controls-immersive .page-arrow{ display: grid; flex: 0 0 52px; opacity: 0.7; }
+.controls-immersive .toolbar{
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  width: var(--bar-h);
+  height: var(--bar-h);
+  padding: 0;
+}
+.controls-immersive .toolbar::before{ display: none; }
+.controls-immersive .toolbar > :not(#menuButton):not(#controlsMenu){ display: none; }
+
+/* very narrow phones: no room for the scrubber; readout + arrows still navigate */
+@media (max-width: 360px){
+  .controls-compact #pageScrubber{ display: none; }
+  .controls-compact .scrubber{ justify-content: center; }
+}
+}
+
+@media (prefers-reduced-motion: reduce){
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

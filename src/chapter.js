@@ -148,6 +148,7 @@ const renderText = (source) => {
   highlightsList.hidden = !chapterHighlights
   renderHighlights(highlightsList, chapterHighlights)
   cta.textContent = t({ en: `Explore ${chapter.shortName}`, ms: `Terokai ${chapter.shortName}` })
+  cta.href = `flipbook/reader.html#page=${chapter.reportPage}`
 }
 
 const render = () => {
