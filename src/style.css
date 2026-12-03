@@ -345,6 +345,123 @@ a {
   }
 }
 
+/* Full report: a button that opens a small menu hanging from the bar, with
+   Open Flipbook and Download Full Report. In the phone drawer the two show
+   as buttons instead (below). */
+.nav__report {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav__report-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.nav__report-chevron {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav__report-toggle[aria-expanded='true'] .nav__report-chevron {
+  transform: rotate(180deg);
+}
+
+/* The button sits in the middle of the bar, so its 50% plus half the bar's
+   height is the bar's bottom edge. */
+.nav__report-menu {
+  position: absolute;
+  top: calc(50% + var(--nav-height) / 2);
+  right: 0;
+  min-width: 232px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--border) 20%, transparent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(-6px);
+  /* Hidden once closed, so its links drop out of the tab order. */
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0s linear 0.15s;
+}
+
+.nav__report-menu.is-open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.2s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav__report-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.nav__report-item:hover,
+.nav__report-item:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav__report-item svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The underline stays while the menu is open. */
+@media (min-width: 769px) {
+  .nav__report-toggle[aria-expanded='true']::after {
+    transform: none;
+    transform-origin: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__report-chevron {
+    transition: none;
+  }
+
+  .nav__report-menu,
+  .nav__report-menu.is-open {
+    transform: none;
+  }
+}
+
 .nav__toggle {
   display: none;
   flex-direction: column;
@@ -574,6 +691,7 @@ html.i18n-pending body {
   }
 
   .nav__link,
+  .nav__report,
   .nav__note {
     transform: translateX(80px);
     transition:
@@ -583,6 +701,7 @@ html.i18n-pending body {
 
   /* --i (set by main.js) staggers the links on the way in. */
   .nav__links.is-open .nav__link,
+  .nav__links.is-open .nav__report,
   .nav__links.is-open .nav__note {
     transform: none;
     transition-delay: calc(var(--i, 0) * 50ms), 0s;
@@ -590,7 +709,7 @@ html.i18n-pending body {
 
   /* Page links: rows divided by 1px lines, like the site's other drawn
      lines. */
-  .nav__link:not(.nav__link--download) {
+  .nav__link {
     display: block;
     position: relative;
     padding: 16px 0 16px 24px;
@@ -600,7 +719,7 @@ html.i18n-pending body {
 
   /* Each row's line draws in left to right once the drawer has mostly
      landed, one row after another; closing wipes them at once. */
-  .nav__link:not(.nav__link--download)::after {
+  .nav__link::after {
     content: '';
     position: absolute;
     left: 0;
@@ -614,38 +733,52 @@ html.i18n-pending body {
     transition: transform 0.2s ease;
   }
 
-  .nav__links.is-open .nav__link:not(.nav__link--download)::after {
+  .nav__links.is-open .nav__link::after {
     transform: none;
     transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--menu-duration) * 0.6 + var(--i, 0) * 80ms);
   }
 
-  /* Download: a file, not a page, so a bordered button at the foot of the
-     drawer, its label spelled out in full. Size and padding keep it, icon
-     included, on one line in the narrowest (280px) drawer, in EN and BM. */
-  .nav__link--download {
-    margin-top: auto;
+  /* Full report: no dropdown in the drawer, which is already a menu. Its two
+     choices are bordered buttons at the foot instead, as they open the
+     flipbook and a file rather than a page. Size and padding keep each on
+     one line in the narrowest (280px) drawer, in EN and BM. */
+  .nav__report {
     display: block;
+    margin-top: auto;
+  }
+
+  .nav__report-toggle {
+    display: none;
+  }
+
+  .nav__report-menu {
+    position: static;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    /* Follows the drawer: hidden (and out of the tab order) while it's closed. */
+    visibility: inherit;
+    transition: none;
+  }
+
+  .nav__report-item {
+    justify-content: center;
+    gap: 8px;
     padding: 14px 8px;
     border: 1px solid var(--border);
     font-size: 12px;
-    text-align: center;
   }
 
-  .nav__link--download::after {
-    content: '';
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-left: 6px;
-    vertical-align: -2px;
-    background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12M7 10l5 5 5-5M4 17v4h16v-4'/></svg>") center / contain no-repeat;
-    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12M7 10l5 5 5-5M4 17v4h16v-4'/></svg>") center / contain no-repeat;
-  }
-
-  .nav__link--download:hover {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.08);
+  .nav__report-item svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2;
   }
 
   .nav__note {
@@ -712,16 +845,18 @@ html.i18n-pending body {
   }
 
   .nav__link,
+  .nav__report,
   .nav__note,
   .nav__links.is-open .nav__link,
+  .nav__links.is-open .nav__report,
   .nav__links.is-open .nav__note {
     transform: none;
     transition: opacity 0.2s ease;
   }
 
   /* Row lines are simply there, as with the site's other drawn lines. */
-  .nav__link:not(.nav__link--download)::after,
-  .nav__links.is-open .nav__link:not(.nav__link--download)::after {
+  .nav__link::after,
+  .nav__links.is-open .nav__link::after {
     transform: none;
     transition: none;
   }

@@ -25,6 +25,8 @@ export const bm = {
   'nav.chapters': 'Bab', // draft
   'nav.download': 'Muat Turun', // draft: standard BM, not found on MCMC's site
   'nav.downloadRest': ' Laporan Penuh', // draft
+  'nav.flipbook': 'Buka Flipbook', // draft: "flipbook" kept in English
+  'nav.downloadReport': 'Muat Turun Laporan Penuh', // draft: as nav.download + nav.downloadRest
   'nav.note': 'Laporan Prestasi Industri 2025', // draft: as intro.title
 
   'hero.line1': 'Laporan', // draft: as intro.title

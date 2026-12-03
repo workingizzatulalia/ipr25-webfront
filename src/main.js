@@ -223,6 +223,38 @@ window.matchMedia('(min-width: 769px)').addEventListener('change', (event) => {
 // Link index, for staggering the links as the menu slides in.
 ;[...links.children].forEach((el, i) => el.style.setProperty('--i', i))
 
+// Full report menu (Open Flipbook, Download Full Report) under its nav button.
+// It closes on a choice, a click elsewhere, Escape, or focus moving away. On
+// phones the drawer shows both choices and the button is hidden.
+const report = document.querySelector('.nav__report')
+const reportToggle = document.querySelector('#report-toggle')
+
+if (report && reportToggle) {
+  const reportMenu = document.querySelector('#report-menu')
+  const isReportOpen = () => reportToggle.getAttribute('aria-expanded') === 'true'
+  const setReportOpen = (open) => {
+    reportToggle.setAttribute('aria-expanded', String(open))
+    reportMenu.classList.toggle('is-open', open)
+  }
+
+  reportToggle.addEventListener('click', () => setReportOpen(!isReportOpen()))
+  reportMenu.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setReportOpen(false)
+  })
+  document.addEventListener('click', (event) => {
+    if (isReportOpen() && !report.contains(event.target)) setReportOpen(false)
+  })
+  report.addEventListener('focusout', (event) => {
+    if (isReportOpen() && event.relatedTarget && !report.contains(event.relatedTarget)) setReportOpen(false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isReportOpen()) {
+      setReportOpen(false)
+      reportToggle.focus()
+    }
+  })
+}
+
 // An item's stats count up the first time it opens: they're hidden while
 // it's closed, so counting on scroll would finish unseen.
 const ACCORDION_COUNT_DELAY = 150 // ms into the answer's slide open
