@@ -382,11 +382,11 @@ a {
   transform: rotate(180deg);
 }
 
-/* The button sits in the middle of the bar, so its 50% plus half the bar's
-   height is the bar's bottom edge. */
+/* 12px below the button's underline, which ends 6px below the button
+   (.nav__link::after). */
 .nav__report-menu {
   position: absolute;
-  top: calc(50% + var(--nav-height) / 2);
+  top: calc(100% + 6px + 12px);
   right: 0;
   min-width: 232px;
   margin: 0;
