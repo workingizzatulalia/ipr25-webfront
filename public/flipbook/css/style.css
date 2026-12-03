@@ -126,6 +126,79 @@ a{
   text-wrap: balance;
 }
 
+/* Back to the website: a pill like the toolbar, in the top-left corner.
+   It sits outside .book-wrap, so full screen leaves it out, and the
+   contents panel's backdrop (z-index 150) covers it. */
+.back-link{
+  position: absolute;
+  top: calc(clamp(16px, 3svh, 32px) + env(safe-area-inset-top, 0px));
+  left: calc(clamp(16px, 2.5vw, 40px) + env(safe-area-inset-left, 0px));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 30px rgba(24, 23, 20, 0.08);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.back-link:hover{
+  background: var(--paper-light);
+  box-shadow: 0 10px 30px rgba(24, 23, 20, 0.14);
+}
+
+.back-link:active{ transform: scale(0.97); }
+
+.back-link:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.back-link svg{
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* phones, upright or sideways: just the arrow, in a round button, clear of
+   the title (upright) and of the left page of a spread (sideways) */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape){
+  .back-link{
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .back-link__label{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .back-link{ transition: none; }
+  .back-link:active{ transform: none; }
+}
+
 /* ============================================================
    BOOK / STAGE
    ============================================================ */
@@ -713,7 +786,8 @@ a{
   }
 
   .hero-copy { margin-bottom: 14px; }
-  .hero h1 { font-size: clamp(22px, 6.4vw, 30px); padding: 0 16px; }
+  /* side padding clears the round Back button in the top-left corner */
+  .hero h1 { font-size: clamp(22px, 6.4vw, 30px); padding: 0 56px; }
   .hero-eyebrow { display: none; }
   /* thumbnails: one column on phones */
   .toc-panel.is-grid .toc-list { grid-template-columns: 1fr; }

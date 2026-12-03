@@ -976,6 +976,37 @@
   document.addEventListener("fullscreenchange", onFsChange);
   document.addEventListener("webkitfullscreenchange", onFsChange);
 
+  /* ============================================================
+     BACK TO THE WEBSITE
+     The site opens the flipbook in a new tab, where the browser's own
+     Back has nowhere to go. Opened that way, the button closes this tab,
+     which shows the site page again exactly as it was left. Otherwise
+     (or if the browser won't close the tab) it goes to the site page the
+     reader came from, or to the site's home page (the link's own href).
+     ============================================================ */
+  var backLink = document.getElementById("backLink");
+  if (backLink) {
+    var cameFrom = null;
+    try {
+      var ref = document.referrer ? new URL(document.referrer) : null;
+      // the site's folder: where its home page (the link's href) lives
+      var siteDir = new URL(".", new URL(backLink.getAttribute("href"), location.href)).href;
+      if (ref && ref.href.indexOf(siteDir) === 0 && ref.pathname.indexOf("/flipbook/") === -1) cameFrom = ref.href;
+    } catch (e) {}
+    if (cameFrom) backLink.href = cameFrom;
+
+    backLink.addEventListener("click", function (e) {
+      // new-tab and other modified clicks keep their usual behaviour
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (cameFrom && history.length <= 1) {
+        e.preventDefault();
+        window.close();
+        // still open: the browser didn't allow it
+        setTimeout(function () { location.href = backLink.href; }, 150);
+      }
+    });
+  }
+
   updateMeta();
   applyBookTransform();
 })();

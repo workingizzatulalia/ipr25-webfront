@@ -443,14 +443,6 @@ a {
   stroke-linejoin: round;
 }
 
-/* The underline stays while the menu is open. */
-@media (min-width: 769px) {
-  .nav__report-toggle[aria-expanded='true']::after {
-    transform: none;
-    transform-origin: left;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .nav__report-chevron {
     transition: none;
