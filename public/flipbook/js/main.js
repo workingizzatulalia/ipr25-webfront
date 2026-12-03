@@ -232,7 +232,10 @@
   function updateMeta() {
     var idx = pageFlip.getCurrentPageIndex();
     var total = pageFlip.getPageCount();
-    pageReadout.textContent = pad2(idx + 1) + " / " + pad2(total);
+    // the current page gets as many digits as the total ("008 / 240"),
+    // so the counter keeps one width on every page
+    var digits = String(total).length;
+    pageReadout.textContent = String(idx + 1).padStart(digits, "0") + " / " + total;
     scrubber.max = String(total);
     scrubber.value = String(idx + 1);
     scrubber.style.setProperty("--progress", (total > 1 ? (idx / (total - 1)) * 100 : 0) + "%");
