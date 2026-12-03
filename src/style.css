@@ -382,11 +382,11 @@ a {
   transform: rotate(180deg);
 }
 
-/* 12px below the button's underline, which ends 6px below the button
+/* 8px below the button's underline, which ends 6px below the button
    (.nav__link::after). */
 .nav__report-menu {
   position: absolute;
-  top: calc(100% + 6px + 12px);
+  top: calc(100% + 6px + 8px);
   right: 0;
   min-width: 232px;
   margin: 0;
