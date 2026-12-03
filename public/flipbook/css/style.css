@@ -410,8 +410,9 @@ a{
 }
 
 .page-readout{
-  min-width: 58px;
+  min-width: 62px;  /* fits the widest reading, "240 / 240", so it never wraps */
   margin: 0;
+  white-space: nowrap;
   color: var(--ink);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
