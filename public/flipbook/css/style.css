@@ -4,7 +4,7 @@
    THEME TOKENS
    ============================================================ */
 :root{
-  --paper: #f8fafc;       /* page background, same as the horizontal flipbook (slate-50) */
+  --paper: #f8fafc;       /* page background (slate-50) */
   --paper-light: #ffffff; /* panels, thumbnail borders */
   --ink: #24231f;
   --ink-soft: rgba(36, 35, 31, 0.56);
@@ -225,8 +225,7 @@ a{
 .book-frame.is-zoomed{ cursor: grab; touch-action: none; }
 .book-frame.is-zoomed:active{ cursor: grabbing; }
 
-/* prev / next beside the book (as in the horizontal flipbook): a plain
-   chevron, no background */
+/* prev / next beside the book: a plain chevron, no background */
 .page-arrow{
   flex: 0 0 clamp(44px, 6vw, 80px);
   height: 88px;

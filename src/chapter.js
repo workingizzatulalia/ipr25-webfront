@@ -135,7 +135,7 @@ const renderText = (source) => {
   const chapter = localize(source)
   const chapterLabel = t({ en: `Chapter ${chapter.number}`, ms: `Bab ${chapter.number}` })
 
-  document.title = `${chapterLabel}: ${chapter.name} | ipr25-testing`
+  document.title = `${chapterLabel}: ${chapter.name} | ${t({ en: 'Industry Performance Report 2025', ms: 'Laporan Prestasi Industri 2025' })}`
   name.textContent = chapter.name
   number.textContent = chapterLabel
   intro.replaceChildren(...chapter.intro.map(toParagraph))

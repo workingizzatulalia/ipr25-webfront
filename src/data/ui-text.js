@@ -16,7 +16,8 @@
 // The { en, ms } pairs in chapters.js, highlights.js and the renderers are
 // marked the same way, against these sources.
 export const bm = {
-  'title.chapters': 'Bab | ipr25-testing', // draft
+  'title.home': 'Laporan Prestasi Industri 2025 | MCMC', // draft: as nav.note
+  'title.chapters': 'Bab | Laporan Prestasi Industri 2025', // draft: as nav.note
 
   'intro.title': 'Laporan Prestasi Industri 2025', // draft: no BM title found; MCMC's site uses the English one
   'intro.subtitle': 'Suruhanjaya Komunikasi dan Multimedia Malaysia', // confirmed: MCMC site, Pocket Book

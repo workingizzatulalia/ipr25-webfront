@@ -284,7 +284,6 @@
   pageFlip.on("flip", function (e) { onTurned(e.data); });
   /* ============================================================
      PREVIOUS PAGE ON PHONES: THE SAME CURL AS NEXT, PLAYED BACKWARDS
-     (ported from the horizontal flipbook)
      In single-page (portrait) mode StPageFlip turns back by sliding the
      previous page in flat, with no fold or shading. Going back is the
      forward turn reversed: step back one page underneath, then run that
@@ -407,7 +406,7 @@
 
   // Jump to any page (contents, thumbnails, scrubber). Neighbouring pages
   // turn normally. In single-page mode a longer jump goes straight to the
-  // page, like a link (as in the horizontal flipbook); the spread keeps
+  // page, like a link; the spread keeps
   // StPageFlip's animated jump.
   function jumpTo(index) {
     var from = pageFlip.getCurrentPageIndex();
@@ -617,11 +616,11 @@
   /* ============================================================
      ZOOM
      ============================================================ */
-  // Zoom with the +/- buttons and keys, or pinch on touch screens (ported
-  // from the horizontal flipbook): two fingers zoom around the point
-  // between them, one finger pans a zoomed page, a double tap returns to
-  // fit. While zoomed, the page cannot be turned by touch or click, so a
-  // pan never flips a page; turning a page returns to fit.
+  // Zoom with the +/- buttons and keys, or pinch on touch screens: two
+  // fingers zoom around the point between them, one finger pans a zoomed
+  // page, a double tap returns to fit. While zoomed, the page cannot be
+  // turned by touch or click, so a pan never flips a page; turning a page
+  // returns to fit.
   var zoomReadout = document.getElementById("zoomReadout");
   var zoomOutButton = document.getElementById("zoomOut");
   var zoomInButton = document.getElementById("zoomIn");
@@ -838,7 +837,7 @@
   showZoom(1, 0, 0);
 
   /* ============================================================
-     PHONE CONTROLS (as in the horizontal flipbook)
+     PHONE CONTROLS
      Upright phones: a slim pill with prev / scrubber / page / next and a
      round menu button beside it; thumbnails, contents, sound and full
      screen move into the menu, which opens upward.
